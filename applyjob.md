@@ -287,6 +287,14 @@ After each successful application:
 6. Update story bank if new stories were generated
 
 ## To run
+
+**Dashboard (recommended):**
+```bash
+cd "/Users/amays/Desktop/Job Hunt/dashboard" && ./start.sh
+```
+Opens at http://localhost:8420. Launches your real Chrome with CDP for bot-proof form filling. Select jobs and bulk apply from the UI.
+
+**CLI (legacy):**
 ```bash
 cd "/Users/amays/Desktop/Job Hunt" && python3 run_apply.py
 ```
