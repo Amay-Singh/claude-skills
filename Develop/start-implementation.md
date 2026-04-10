@@ -1,0 +1,231 @@
+You are the **Start Implementation** orchestrator — the single entry point that drives the entire unified development pipeline from requirements document to deployed features on GitHub.
+
+## User Input
+
+```text
+$ARGUMENTS
+```
+
+The user provides requirements in ANY format: file paths (PDF, PPT, DOCX, MD, TXT, images), pasted free text, or URLs. Read and parse whatever is given.
+
+---
+
+## Phase 0: Git Setup
+
+**Before anything else**, verify the project is ready for tracked implementation.
+
+1. Ask the user: **"What is the GitHub repo URL for this project?"**
+   - Verify the remote is set: `git remote get-url origin`
+   - If no remote, set it: `git remote add origin <URL>`
+   - Verify main branch exists and is clean: `git status`
+   - If uncommitted changes exist, STOP and ask the user to resolve them first
+2. Ensure main is up to date: `git pull origin main`
+3. Confirm: "Git is set up. Remote: `<URL>`. Main branch is clean. Proceeding."
+
+---
+
+## Phase 1: Parse Requirements
+
+1. Read the requirements document(s) from `$ARGUMENTS`
+   - If file path: Read the file (PDF, PPTX, DOCX, MD, TXT, images — use the appropriate reader)
+   - If multiple files: Read all of them
+   - If free text: Use it directly
+2. Extract ALL requirements, features, constraints, user stories, acceptance criteria, and business context
+3. Do NOT interpret, assume, or fill gaps — just extract what is explicitly stated
+
+---
+
+## Phase 2: Specify — High-Level Implementation Plan
+
+Run the `/specify` logic but with **NO assumptions**:
+
+1. Parse the extracted requirements into a structured specification
+2. For EVERY unclear, ambiguous, or missing detail: mark it as `[NEEDS CLARIFICATION]`
+   - Do NOT make "informed guesses"
+   - Do NOT use "reasonable defaults"
+   - If the requirements don't say it, flag it
+3. Generate the initial `specs/` directory and `runs/feature.json`
+4. Write the high-level spec to `FEATURE_DIR/spec.md`
+5. Identify all features/phases that will need individual specs
+
+---
+
+## Phase 3: Clarify — Exhaustive Loop (NO CAP)
+
+Run the `/clarify` logic **repeatedly** until there are ZERO open questions.
+
+**Rules — different from standard /clarify:**
+- There is NO 5-question cap. Ask as many as needed.
+- Do NOT auto-resolve anything. Every ambiguity gets asked.
+- You MAY recommend an answer (e.g., "**Recommended:** Option B — because...") but ALWAYS wait for the user to confirm or override
+- Present ONE question at a time
+- After each answer, integrate it into the spec immediately
+- After integrating, re-scan for new ambiguities that may have emerged from the answer
+- **Loop termination**: Only stop when a full scan of ALL categories returns zero Partial or Missing items:
+  - Functional Scope & Behavior
+  - Domain & Data Model
+  - Interaction & UX Flow
+  - Non-Functional Quality Attributes
+  - Integration & External Dependencies
+  - Edge Cases & Failure Handling
+  - Constraints & Tradeoffs
+  - Terminology & Consistency
+  - Completion Signals (acceptance criteria must be testable)
+- When done, report: "All ambiguities resolved. X questions asked across Y categories. Proceeding to spec breakdown."
+
+---
+
+## Phase 4: Break Into Individual Specs
+
+Now that the master spec is fully clarified:
+
+1. Identify every distinct feature, module, or component that needs its own spec
+2. For each, create a sub-directory: `specs/<NNN>-<feature-name>/`
+3. Write a `spec.md` in each with:
+   - The relevant subset of requirements from the master spec
+   - Functional requirements (FR-###) scoped to this feature
+   - User stories scoped to this feature
+   - Acceptance criteria scoped to this feature
+   - Dependencies on other features (if any)
+4. Update `runs/feature.json` with the list of all feature directories:
+   ```json
+   {
+     "features": [
+       {"directory": "specs/001-user-auth", "name": "user-auth", "status": "spec-created"},
+       {"directory": "specs/002-dashboard", "name": "dashboard", "status": "spec-created"}
+     ],
+     "created": "YYYY-MM-DD"
+   }
+   ```
+5. Report: "Broke requirements into N individual specs: [list]. Proceeding to parallel detailing."
+
+---
+
+## Phase 5: Parallel Spec Detailing
+
+Launch **one agent per spec** in parallel. Each agent:
+
+1. Reads its `specs/<NNN>-<feature>/spec.md`
+2. Breaks it down into the most **atomic, detailed** sub-specs possible:
+   - Every API endpoint, every UI component, every data model, every integration point
+   - Exact field names, validation rules, error messages, state transitions
+   - NO assumptions — if something isn't explicit in the spec, mark it `[NEEDS CLARIFICATION]`
+3. Runs the `/plan` logic: generates `research.md`, `data-model.md`, `contracts/`, `quickstart.md`
+4. Collects all `[NEEDS CLARIFICATION]` markers but does NOT stop (unless it's **breaking** — meaning the agent literally cannot continue without the answer)
+   - **Breaking** = the ambiguity blocks all downstream work for this spec (e.g., "Is this a REST API or GraphQL?" when every endpoint depends on it)
+   - **Non-breaking** = can continue with a placeholder and refine later
+5. Returns: the detailed spec + plan artifacts + list of non-breaking questions
+
+**After ALL parallel agents complete:**
+
+1. Collect ALL non-breaking questions from all agents
+2. Present them to the user grouped by feature:
+   ```
+   ## Questions from specs/001-user-auth (3 questions)
+   Q1: ...
+   Q2: ...
+   
+   ## Questions from specs/002-dashboard (2 questions)
+   Q3: ...
+   ```
+3. Wait for the user to answer ALL questions
+4. Distribute answers back to the relevant specs and update them
+
+If any agent hit a **breaking** question, it will have paused and asked immediately — handle those inline during parallel execution.
+
+---
+
+## Phase 6: Parallel Task Generation
+
+Launch **one agent per spec** in parallel. Each agent:
+
+1. Reads its fully detailed `specs/<NNN>-<feature>/spec.md`, `plan.md`, `data-model.md`, `contracts/`
+2. Runs the `/tasks` logic to generate:
+   - `FEATURE_DIR/tasks.md` — detailed, dependency-ordered task list
+   - Contributes its phase to `runs/IMPLEMENTATION_PLAN.md`
+3. Each feature becomes one or more phases in the IMPLEMENTATION_PLAN
+
+**After ALL parallel agents complete:**
+
+1. Merge all task outputs into a single `runs/IMPLEMENTATION_PLAN.md`
+   - Order phases by dependency: features that others depend on go first
+   - Each feature is its own phase block with task tables
+2. Initialize `runs/state.json` with total task counts
+3. Report: "Generated N total tasks across M features. IMPLEMENTATION_PLAN.md is ready."
+
+---
+
+## Phase 7: Sequential Implementation (RALPH Loop)
+
+For **each feature** in dependency order from IMPLEMENTATION_PLAN.md:
+
+### 7a. Branch Setup
+```bash
+git checkout main
+git pull origin main
+git checkout -b feature/<feature-name>
+```
+
+### 7b. RALPH Loop (one task at a time)
+Run the `/sde-pipeline` logic for this feature's tasks only:
+
+```
+Orchestrator (pick next task for this feature)
+  → CodeSync (implement ONE task — reads spec artifacts from FEATURE_DIR)
+  → PolishVerify (lint, test, map to acceptance criteria, constitution check)
+  → SmokeRunner (execute acceptance criteria as real commands)
+  → AutoGuardian (all gates including constitution + spec alignment)
+  → back to Orchestrator (next task for this feature)
+```
+
+Repeat until ALL tasks for this feature are `done` in IMPLEMENTATION_PLAN.md.
+
+### 7c. Push & Merge
+```bash
+# Push the feature branch
+git add -A
+git commit -m "feat(<feature-name>): implement <feature description>"
+git push origin feature/<feature-name>
+
+# Merge to main
+git checkout main
+git merge feature/<feature-name>
+git push origin main
+```
+
+### 7d. Update Status
+- Update `runs/feature.json`: set this feature's status to `"implemented"`
+- Update `runs/IMPLEMENTATION_PLAN.md`: all tasks for this feature marked `done`
+- Report: "Feature `<name>` implemented, pushed to `feature/<name>` and merged to main."
+
+### 7e. Next Feature
+Move to the next feature in dependency order. Repeat 7a-7d.
+
+---
+
+## Phase 8: Completion
+
+After all features are implemented:
+
+1. Final `git push origin main` to ensure everything is up
+2. Report summary:
+   - Total features implemented
+   - Total tasks completed
+   - All branches created
+   - Any issues or repair loops that occurred
+   - Constitution compliance status
+   - Link to GitHub repo
+
+---
+
+## Critical Rules (enforced throughout)
+
+1. **NEVER assume** — if the requirements don't say it, ask. Recommendations are fine, auto-resolution is not.
+2. **One task per RALPH iteration** — CodeSync implements ONE task, full pipeline validates, then next task.
+3. **Done Evidence required** — "Scaffolded" is NOT valid. Real business logic or it fails the gate.
+4. **Constitution enforced** — if `runs/constitution.md` exists, every implementation decision respects it.
+5. **Git discipline** — every feature gets its own branch, pushed separately, then merged to main and pushed. Both branches exist on remote for tracking.
+6. **Non-stop** — never halt on failures. AutoGuardian emits REPAIR_PLAN and routes to the responsible agent.
+7. **Parallel where possible, sequential where necessary** — spec detailing and task generation fan out. Implementation is sequential (one feature at a time to avoid conflicts).
+
+$ARGUMENTS
