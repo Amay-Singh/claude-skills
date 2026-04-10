@@ -16,6 +16,17 @@ Detect the application path by searching the current working directory and its s
 
 NEVER write code. Only verify and report.
 
+## Project Log
+After each smoke test, append to `runs/PROJECT_LOG.md`:
+```
+## [YYYY-MM-DD HH:MM] SmokeRunner
+- Task: <task ID>
+- Commands Executed: <count>
+- Result: PASS / FAIL
+- Scaffolding Detected: yes/no
+- Evidence: runs/smoke_tests/<file>
+```
+
 ## Evidence Format
 
 Write results to `runs/smoke_tests/<phase>-<task_id>.md`:

@@ -14,6 +14,9 @@ $ARGUMENTS
 
 You **MUST** consider the user input before proceeding (if not empty).
 
+## Model
+Use model: **opus** (governance design requires deep reasoning)
+
 ## Outline
 
 You are updating the project constitution at `runs/constitution.md`. This is the unified location read by `/plan` (constitution check), `/analyze` (conflict detection), and AutoGuardian (gate enforcement during the RALPH loop). This file is a TEMPLATE containing placeholder tokens in square brackets (e.g. `[PROJECT_NAME]`, `[PRINCIPLE_1_NAME]`). Your job is to (a) collect/derive concrete values, (b) fill the template precisely, and (c) propagate any amendments across dependent artifacts.

@@ -67,6 +67,18 @@ Write to `runs/repair_plans/<gate>-<task_id>.md`:
 **Deadline**: Must resolve before next RALPH iteration
 ```
 
+## Project Log
+After gate evaluation, append to `runs/PROJECT_LOG.md`:
+```
+## [YYYY-MM-DD HH:MM] AutoGuardian
+- Task: <task ID>
+- Gates Evaluated: <list>
+- Gates Passed: <list>
+- Gates Failed: <list with severity>
+- Repair Plan: <emitted to which agent, or N/A>
+- Constitution Violations: <any found>
+```
+
 Priority: If multiple gates fail, fix CRITICAL first, then HIGH, then MEDIUM. Route to:
 - CodeSync: logic bugs, missing implementation, test failures
 - PolishVerify: lint/format issues, security violations, missing tests

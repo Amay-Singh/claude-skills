@@ -22,6 +22,17 @@ Detect the application path by searching the current working directory and its s
 
 When generating specs, use the same structure as `/specify` output so downstream agents (CodeSync, SmokeRunner) can read them consistently.
 
+## Project Log
+After analysis, append to `runs/PROJECT_LOG.md`:
+```
+## [YYYY-MM-DD HH:MM] RequirementsScribe
+- Action: <gap analysis / MoSCoW classification / spec generation>
+- Features Found: <count>
+- Gaps Identified: <count>
+- Specs Created/Updated: <list>
+- MoSCoW: <MUST count> / <SHOULD count> / <COULD count> / <WON'T count>
+```
+
 Acceptance criteria MUST be verifiable commands that SmokeRunner can execute.
 
 ## MoSCoW Classification Rules (from `Develop/standards/MoSCoW_Standards.md`)

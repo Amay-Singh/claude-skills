@@ -183,7 +183,18 @@ At end of report, output a concise Next Actions block:
 
 Ask the user: "Would you like me to suggest concrete remediation edits for the top N issues?" (Do NOT apply them automatically.)
 
-### 9. RALPH Readiness Check
+### 9. Project Log
+Append analysis summary to `runs/PROJECT_LOG.md`:
+```
+## [YYYY-MM-DD HH:MM] Analyze
+- Artifacts Checked: spec.md, plan.md, tasks.md, IMPLEMENTATION_PLAN.md
+- Critical Issues: <count>
+- High Issues: <count>
+- Coverage: <requirements with tasks>%
+- RALPH Ready: PASS / FAIL
+```
+
+### 10. RALPH Readiness Check
 
 In addition to spec/plan/tasks analysis, verify RALPH loop readiness:
 - `runs/IMPLEMENTATION_PLAN.md` exists and task counts match `FEATURE_DIR/tasks.md`

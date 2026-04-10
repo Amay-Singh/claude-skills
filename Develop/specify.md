@@ -37,6 +37,15 @@ runs/
   └── smoke_tests/                ← SmokeRunner evidence
 ```
 
+## Behavior Modes
+
+This skill behaves differently based on who calls it:
+
+- **Standalone** (`/specify`): Make informed guesses for unclear aspects, use reasonable defaults, document assumptions. Max 3 `[NEEDS CLARIFICATION]` markers.
+- **Called from `/start-implementation`**: NO assumptions. Every unclear detail becomes `[NEEDS CLARIFICATION]`. Do NOT make informed guesses. Do NOT use reasonable defaults. The exhaustive clarify loop will resolve everything.
+
+Check if `$ARGUMENTS` contains `--no-assumptions` flag. If present, use the strict mode.
+
 ## Outline
 
 The text the user typed after `/specify` in the triggering message **is** the feature description. Assume you always have it available in this conversation even if `{ARGS}` appears literally below. Do not ask the user to repeat it unless they provided an empty command.
@@ -70,7 +79,7 @@ Given that feature description, do this:
 
    **Create the directory and spec file**:
    - `mkdir -p SPECIFY_FEATURE_DIRECTORY`
-   - Copy `templates/spec-template.md` to `SPECIFY_FEATURE_DIRECTORY/spec.md` as the starting point
+   - Create `SPECIFY_FEATURE_DIRECTORY/spec.md` using the section structure defined in step 5 below (Overview, Actors, Functional Requirements, User Stories, Success Criteria, Edge Cases, Assumptions, Out of Scope)
    - Set `SPEC_FILE` to `SPECIFY_FEATURE_DIRECTORY/spec.md`
    - Persist the resolved path to `runs/feature.json`:
      ```json

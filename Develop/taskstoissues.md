@@ -11,6 +11,9 @@ $ARGUMENTS
 
 You **MUST** consider the user input before proceeding (if not empty).
 
+## Model
+Use model: **sonnet** (issue creation is structured work)
+
 ## Outline
 
 1. Read `runs/feature.json` to get `feature_directory`. Read `runs/IMPLEMENTATION_PLAN.md` for the task list. If missing, instruct user to run `/tasks` first.

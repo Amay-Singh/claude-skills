@@ -10,6 +10,9 @@ $ARGUMENTS
 
 The user describes what broke — an error message, a bug report, a failing endpoint, a production incident.
 
+## Model
+Use model: **opus** (diagnosis requires deep reasoning about root cause)
+
 ## Execution Steps
 
 ### 1. Assess
@@ -59,6 +62,19 @@ git push origin main
 
 - If the bug relates to a task in `runs/IMPLEMENTATION_PLAN.md`, add a note to the Done Evidence
 - Log the fix: what broke, why, what was changed, how to prevent recurrence
+
+### 8. Project Log
+Append to `runs/PROJECT_LOG.md`:
+```
+## [YYYY-MM-DD HH:MM] Hotfix
+- Trigger: <what broke>
+- Root Cause: <why it broke>
+- Fix: <what was changed>
+- Files Changed: <list>
+- Test Added: <test file path>
+- Branch: hotfix/<name>
+- Prevention: <how to avoid in future>
+```
 
 ## Rules
 

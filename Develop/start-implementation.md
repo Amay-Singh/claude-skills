@@ -10,6 +10,11 @@ The user provides requirements in ANY format: file paths (PDF, PPT, DOCX, MD, TX
 
 ---
 
+## Model
+Use model: **opus** (master orchestrator requires deep reasoning across all phases)
+
+---
+
 ## Phase 0: Git Setup
 
 **Before anything else**, verify the project is ready for tracked implementation.
@@ -21,6 +26,8 @@ The user provides requirements in ANY format: file paths (PDF, PPT, DOCX, MD, TX
    - If uncommitted changes exist, STOP and ask the user to resolve them first
 2. Ensure main is up to date: `git pull origin main`
 3. Confirm: "Git is set up. Remote: `<URL>`. Main branch is clean. Proceeding."
+
+**Note**: Full infrastructure setup (`/setup-infra`) runs AFTER Phase 2 (Specify) when we know the tech stack. Phase 0 only handles Git.
 
 ---
 
@@ -37,7 +44,7 @@ The user provides requirements in ANY format: file paths (PDF, PPT, DOCX, MD, TX
 
 ## Phase 2: Specify — High-Level Implementation Plan
 
-Run the `/specify` logic but with **NO assumptions**:
+Run the `/specify` logic with `--no-assumptions` flag (strict mode — NO assumptions):
 
 1. Parse the extracted requirements into a structured specification
 2. For EVERY unclear, ambiguous, or missing detail: mark it as `[NEEDS CLARIFICATION]`
@@ -90,7 +97,21 @@ Run the `/clarify` logic **repeatedly** until there are ZERO open questions.
   - Constraints & Tradeoffs
   - Terminology & Consistency
   - Completion Signals (acceptance criteria must be testable)
-- When done, report: "All ambiguities resolved. X questions asked across Y categories. Proceeding to spec breakdown."
+- When done, report: "All ambiguities resolved. X questions asked across Y categories. Proceeding to infrastructure setup."
+
+---
+
+## Phase 3b: Infrastructure Setup
+
+Now that we know the tech stack (from clarify answers), run `/setup-infra`:
+
+1. Detect all required external services from the clarified spec (database, auth, hosting, payments, analytics, etc.)
+2. For each service: use MCP server (preferred), CLI, or Playwright (fallback) to set up
+3. Capture all credentials → `.env` + `.env.example` + GitHub Secrets
+4. Verify each service is accessible
+5. Report setup results before proceeding
+
+This ensures the development environment is ready BEFORE implementation begins.
 
 ---
 

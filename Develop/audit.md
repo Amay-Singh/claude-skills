@@ -10,6 +10,9 @@ $ARGUMENTS
 
 If `$ARGUMENTS` specifies a focus (e.g., "security only", "outdated only"), narrow the scope. Otherwise run full audit.
 
+## Model
+Use model: **sonnet** (audit is structured command execution)
+
 ## Execution Steps
 
 ### 1. Detect Package Manager

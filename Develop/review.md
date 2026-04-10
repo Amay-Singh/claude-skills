@@ -11,6 +11,9 @@ $ARGUMENTS
 If `$ARGUMENTS` is empty, review the current branch's diff against main.
 If a PR number or branch name is provided, review that.
 
+## Model
+Use model: **opus** (code review requires deep reasoning about correctness and architecture)
+
 ## What to Review
 
 ### 1. Get the Diff
