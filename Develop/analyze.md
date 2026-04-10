@@ -10,6 +10,9 @@ $ARGUMENTS
 
 You **MUST** consider the user input before proceeding (if not empty).
 
+## Model
+Use model: **sonnet** (analysis is structured comparison, not creative reasoning)
+
 ## Locate Feature
 
 1. Read `runs/feature.json` to get `feature_directory`

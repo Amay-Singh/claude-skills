@@ -106,16 +106,22 @@ Now that the master spec is fully clarified:
    - User stories scoped to this feature
    - Acceptance criteria scoped to this feature
    - Dependencies on other features (if any)
-4. Update `runs/feature.json` with the list of all feature directories:
+4. Update `runs/feature.json` — use the **multi-feature format** (only start-implementation uses this; individual skills use single-feature format):
    ```json
    {
+     "mode": "multi-feature",
      "features": [
        {"directory": "specs/001-user-auth", "name": "user-auth", "status": "spec-created"},
        {"directory": "specs/002-dashboard", "name": "dashboard", "status": "spec-created"}
      ],
+     "current_feature": "specs/001-user-auth",
      "created": "YYYY-MM-DD"
    }
    ```
+   **Schema rule**: All downstream skills and agents read `feature_directory` (single-feature) OR `features` array (multi-feature). Check for `mode` field:
+   - If `"mode": "multi-feature"` → iterate `features` array, use `current_feature` for single-feature operations
+   - If no `mode` field → single feature, read `feature_directory` directly
+   - The Orchestrator updates `current_feature` as it moves between features during Phase 7
 5. Report: "Broke requirements into N individual specs: [list]. Proceeding to parallel detailing."
 
 ---

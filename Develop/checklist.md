@@ -31,6 +31,9 @@ $ARGUMENTS
 
 You **MUST** consider the user input before proceeding (if not empty).
 
+## Model
+Use model: **sonnet** (checklist generation is structured, not creative)
+
 ## Locate Feature
 
 1. Read `runs/feature.json` to get `feature_directory`

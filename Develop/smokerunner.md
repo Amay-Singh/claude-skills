@@ -16,4 +16,43 @@ Detect the application path by searching the current working directory and its s
 
 NEVER write code. Only verify and report.
 
+## Evidence Format
+
+Write results to `runs/smoke_tests/<phase>-<task_id>.md`:
+```markdown
+# Smoke Test: <task_id>
+**Date**: YYYY-MM-DD
+**Spec Reference**: FR-###, US#
+**Status**: PASS / FAIL
+
+## Commands Executed
+- `<command>` → <result> (PASS/FAIL)
+
+## Scaffolding Check
+- [ ] Contains real business logic (not stubs)
+- [ ] Interacts with data layer (not hardcoded)
+- [ ] Handles error cases
+
+## Verdict
+PASS → next_agent: AutoGuardian
+FAIL → REPAIR_PLAN emitted (see below)
+```
+
+## REPAIR_PLAN Format (on FAIL)
+
+Write to `runs/repair_plans/<task_id>.md`:
+```markdown
+# Repair Plan: <task_id>
+**Failed Gate**: Smoke Test
+**Severity**: CRITICAL / HIGH / MEDIUM
+**Route To**: CodeSync / PolishVerify
+**Issue**: <what failed and why>
+**Expected**: <what the spec says should happen>
+**Actual**: <what actually happened>
+**Fix Guidance**: <specific suggestions>
+```
+
+## Model
+Use model: **sonnet** (execution agent)
+
 $ARGUMENTS

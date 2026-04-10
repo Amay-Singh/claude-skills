@@ -22,6 +22,20 @@ Detect the application path by searching the current working directory and its s
 8. Update IMPLEMENTATION_PLAN.md with Status: `done` and non-empty Done Evidence (must include what was implemented AND what tests were written)
 9. Set next_agent = "PolishVerify"
 
+## Model
+Use model: **sonnet** (execution agent)
+
+## Project Log
+After completing each task, append to `runs/PROJECT_LOG.md`:
+```
+## [YYYY-MM-DD HH:MM] CodeSync
+- Task: <task ID>
+- Implemented: <what was built>
+- Tests Written: <test file paths>
+- Key Decisions: <any non-obvious implementation choices and WHY>
+- Files Changed: <list>
+```
+
 ## Standards (always enforced)
 
 Full reference: `Develop/standards/` — the critical rules CodeSync MUST follow:

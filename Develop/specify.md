@@ -18,6 +18,9 @@ $ARGUMENTS
 
 You **MUST** consider the user input before proceeding (if not empty).
 
+## Model
+Use model: **opus** (spec creation requires deep reasoning about requirements)
+
 ## Unified File Structure
 
 All skills and agents in this pipeline share these paths (relative to project root):

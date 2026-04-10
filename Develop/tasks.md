@@ -1,14 +1,12 @@
 ---
 description: Generate an actionable, dependency-ordered tasks.md for the feature based on available design artifacts.
 handoffs: 
-  - label: Analyze For Consistency
+  - label: Analyze For Consistency (recommended first)
     agent: analyze
-    prompt: Run a project analysis for consistency
-    send: true
-  - label: Start RALPH Loop
+    prompt: Run a project analysis for consistency before implementation
+  - label: Start RALPH Loop (skip analysis)
     agent: sde-pipeline
     prompt: Start the RALPH loop to implement all tasks
-    send: true
 ---
 
 ## User Input

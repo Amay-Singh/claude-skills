@@ -53,4 +53,26 @@ AutoGuardian enforces these as hard gates. Violations → REPAIR_PLAN.
 
 NEVER halt the pipeline.
 
+## REPAIR_PLAN Format (on FAIL)
+
+Write to `runs/repair_plans/<gate>-<task_id>.md`:
+```markdown
+# Repair Plan: <gate> — <task_id>
+**Failed Gate(s)**: Gate ##: <name>
+**Severity**: CRITICAL / HIGH / MEDIUM
+**Route To**: CodeSync / PolishVerify / Orchestrator
+**Issues**:
+1. <issue description> — <file:line if applicable>
+**Fix Guidance**: <specific action items>
+**Deadline**: Must resolve before next RALPH iteration
+```
+
+Priority: If multiple gates fail, fix CRITICAL first, then HIGH, then MEDIUM. Route to:
+- CodeSync: logic bugs, missing implementation, test failures
+- PolishVerify: lint/format issues, security violations, missing tests
+- Orchestrator: state corruption, plan misalignment, dependency issues
+
+## Model
+Use model: **opus** (reasoning agent)
+
 $ARGUMENTS

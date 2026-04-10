@@ -13,6 +13,21 @@ Detect the application path by searching the current working directory and its s
 8. If tests fail — fix before proceeding (backpressure)
 9. Set next_agent = "SmokeRunner"
 
+## Model
+Use model: **sonnet** (execution agent)
+
+## Project Log
+After verification, append to `runs/PROJECT_LOG.md`:
+```
+## [YYYY-MM-DD HH:MM] PolishVerify
+- Task: <task ID>
+- Tests: <passed>/<total> (<coverage>%)
+- Lint Issues: <count> (fixed: <count>)
+- Security Findings: <count by severity>
+- Red Flags: <any found>
+- Verdict: PASS → SmokeRunner / FAIL → fixing
+```
+
 ## Verification Rules (from `Develop/standards/`)
 
 ### Code Quality Checks

@@ -18,6 +18,9 @@ $ARGUMENTS
 
 You **MUST** consider the user input before proceeding (if not empty).
 
+## Model
+Use model: **opus** (architecture decisions require deep reasoning)
+
 ## Locate Feature
 
 1. Read `runs/feature.json` to get `feature_directory`
