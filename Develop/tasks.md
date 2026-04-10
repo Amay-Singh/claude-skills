@@ -118,7 +118,7 @@ The tasks.md should be immediately executable - each task must be specific enoug
 
 **CRITICAL**: Tasks MUST be organized by user story to enable independent implementation and testing.
 
-**Tests are OPTIONAL**: Only generate test tasks if explicitly requested in the feature specification or if user requests TDD approach.
+**Tests are MANDATORY**: Every user story phase MUST include test tasks. CodeSync writes tests with every implementation task. Generate test tasks BEFORE their corresponding implementation tasks (test-first). Each test task should reference the acceptance criteria from the spec.
 
 ### Checklist Format (REQUIRED)
 

@@ -154,6 +154,25 @@ If any agent hit a **breaking** question, it will have paused and asked immediat
 
 ---
 
+## Phase 5b: Cross-Feature Reconciliation
+
+Before generating tasks, check that the parallel-detailed specs don't conflict with each other:
+
+1. **Shared entity check**: If multiple specs define the same data model (e.g., `User`), verify field names, types, and validation rules are consistent across all specs that reference it
+2. **Contract alignment**: If feature A exposes an API that feature B consumes, verify the contracts match (request/response shapes, auth requirements, error formats)
+3. **Dependency ordering**: If feature B's spec assumes feature A is already built, verify that dependency is explicit and feature A comes first in the roadmap
+4. **Terminology drift**: Same concept called different names across specs → normalize to one canonical term
+5. **Conflicting architecture decisions**: If one spec says REST and another says GraphQL for the same boundary → flag as conflict
+
+If conflicts found:
+- Present them to the user grouped by conflict type
+- Wait for resolution
+- Update the affected specs
+
+If no conflicts: proceed silently.
+
+---
+
 ## Phase 6: Parallel Task Generation
 
 Launch **one agent per spec** in parallel. Each agent:

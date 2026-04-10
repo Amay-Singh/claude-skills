@@ -14,8 +14,13 @@ Detect the application path by searching the current working directory and its s
    - `FEATURE_DIR/research.md` (if exists) — technology decisions and rationale
 5. **Load constitution** — if `runs/constitution.md` exists, respect all MUST principles during implementation
 6. **Implement ONE task fully** — real business logic, not scaffolding. "Scaffolded" is NOT valid Done Evidence.
-7. Update IMPLEMENTATION_PLAN.md with Status: `done` and non-empty Done Evidence
-8. Set next_agent = "PolishVerify"
+7. **Write tests for the task** — every implemented task MUST have corresponding tests before it is considered done. Write tests that:
+   - Cover the happy path and at least one error/edge case
+   - Map directly to the acceptance criteria in the spec's Spec Reference
+   - Are runnable by PolishVerify (use the project's test runner)
+   - Test-first is preferred: write the test, watch it fail, implement, watch it pass
+8. Update IMPLEMENTATION_PLAN.md with Status: `done` and non-empty Done Evidence (must include what was implemented AND what tests were written)
+9. Set next_agent = "PolishVerify"
 
 ## Standards (always enforced)
 
