@@ -2,16 +2,13 @@
 description: Generate an actionable, dependency-ordered tasks.md for the feature based on available design artifacts.
 handoffs: 
   - label: Analyze For Consistency
-    agent: speckit.analyze
+    agent: analyze
     prompt: Run a project analysis for consistency
     send: true
-  - label: Implement Project
-    agent: speckit.implement
-    prompt: Start the implementation in phases
+  - label: Start RALPH Loop
+    agent: sde-pipeline
+    prompt: Start the RALPH loop to implement all tasks
     send: true
-scripts:
-  sh: scripts/bash/check-prerequisites.sh --json
-  ps: scripts/powershell/check-prerequisites.ps1 -Json
 ---
 
 ## User Input
@@ -22,43 +19,16 @@ $ARGUMENTS
 
 You **MUST** consider the user input before proceeding (if not empty).
 
-## Pre-Execution Checks
+## Locate Feature
 
-**Check for extension hooks (before tasks generation)**:
-- Check if `.specify/extensions.yml` exists in the project root.
-- If it exists, read it and look for entries under the `hooks.before_tasks` key
-- If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally
-- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-- For each executable hook, output the following based on its `optional` flag:
-  - **Optional hook** (`optional: true`):
-    ```
-    ## Extension Hooks
-
-    **Optional Pre-Hook**: {extension}
-    Command: `/{command}`
-    Description: {description}
-
-    Prompt: {prompt}
-    To execute: `/{command}`
-    ```
-  - **Mandatory hook** (`optional: false`):
-    ```
-    ## Extension Hooks
-
-    **Automatic Pre-Hook**: {extension}
-    Executing: `/{command}`
-    EXECUTE_COMMAND: {command}
-    
-    Wait for the result of the hook command before proceeding to the Outline.
-    ```
-- If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+1. Read `runs/feature.json` to get `feature_directory`
+2. Set `FEATURE_DIR` to that path
+3. If `runs/feature.json` doesn't exist, scan `specs/` for the most recently created directory
+4. If no feature found, instruct user to run `/specify` and `/plan` first
 
 ## Outline
 
-1. **Setup**: Run `{SCRIPT}` from repo root and parse FEATURE_DIR and AVAILABLE_DOCS list. All paths must be absolute. For single quotes in args like "I'm Groot", use escape syntax: e.g 'I'\''m Groot' (or double-quote if possible: "I'm Groot").
+1. **Setup**: Read `runs/feature.json` and derive absolute paths for FEATURE_DIR and all design documents. All paths must be absolute.
 
 2. **Load design documents**: Read from FEATURE_DIR:
    - **Required**: plan.md (tech stack, libraries, structure), spec.md (user stories with priorities)
@@ -76,7 +46,7 @@ You **MUST** consider the user input before proceeding (if not empty).
    - Create parallel execution examples per user story
    - Validate task completeness (each user story has all needed tasks, independently testable)
 
-4. **Generate tasks.md**: Use `templates/tasks-template.md` as structure, fill with:
+4. **Generate `FEATURE_DIR/tasks.md`**: The detailed feature-level task breakdown, fill with:
    - Correct feature name from plan.md
    - Phase 1: Setup tasks (project initialization)
    - Phase 2: Foundational tasks (blocking prerequisites for all user stories)
@@ -89,7 +59,50 @@ You **MUST** consider the user input before proceeding (if not empty).
    - Parallel execution examples per story
    - Implementation strategy section (MVP first, incremental delivery)
 
-5. **Report**: Output path to generated tasks.md and summary:
+5. **BRIDGE: Generate `runs/IMPLEMENTATION_PLAN.md`** — this is the file the RALPH loop agents (Orchestrator, CodeSync, PolishVerify, SmokeRunner, AutoGuardian) read as their source of truth. Convert the feature tasks into this format:
+
+   ```markdown
+   # Implementation Plan
+
+   ## Feature: <feature name>
+   Spec: <FEATURE_DIR>/spec.md
+   Plan: <FEATURE_DIR>/plan.md
+
+   ## Phase 1: Setup
+   | # | Task | Spec Reference | Status | Done Evidence |
+   |---|------|---------------|--------|---------------|
+   | 1.1 | <task with file path> | <FR-001, US1> | pending | |
+
+   ## Phase 2: Foundation
+   ...
+
+   ## Phase 3: <User Story 1> (P1)
+   ...
+   ```
+
+   **Rules for IMPLEMENTATION_PLAN.md**:
+   - Every task MUST have a `Spec Reference` linking to FR-### or US#
+   - Status values: `pending`, `in-progress`, `done`, `blocked`
+   - `Done Evidence` is filled by CodeSync — real business logic proof, NOT "scaffolded"
+   - This file is the **single source of truth** for the RALPH loop
+
+6. **Initialize `runs/state.json`**:
+   ```json
+   {
+     "current_phase": 1,
+     "current_subtask": "1.1",
+     "total_tasks": <count>,
+     "done_tasks": 0,
+     "in_progress_tasks": 0,
+     "pending_tasks": <count>,
+     "blocked_tasks": 0,
+     "next_agent": "Orchestrator",
+     "feature_directory": "<FEATURE_DIR>",
+     "last_updated": "<ISO timestamp>"
+   }
+   ```
+
+7. **Report**: Output paths to `FEATURE_DIR/tasks.md`, `runs/IMPLEMENTATION_PLAN.md`, and `runs/state.json`. Summary:
    - Total task count
    - Task count per user story
    - Parallel opportunities identified
@@ -97,38 +110,9 @@ You **MUST** consider the user input before proceeding (if not empty).
    - Suggested MVP scope (typically just User Story 1)
    - Format validation: Confirm ALL tasks follow the checklist format (checkbox, ID, labels, file paths)
 
-6. **Check for extension hooks**: After tasks.md is generated, check if `.specify/extensions.yml` exists in the project root.
-   - If it exists, read it and look for entries under the `hooks.after_tasks` key
-   - If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally
-   - Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-   - For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-     - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-     - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-   - For each executable hook, output the following based on its `optional` flag:
-     - **Optional hook** (`optional: true`):
-       ```
-       ## Extension Hooks
+The tasks.md should be immediately executable - each task must be specific enough that CodeSync can complete it without additional context.
 
-       **Optional Hook**: {extension}
-       Command: `/{command}`
-       Description: {description}
-
-       Prompt: {prompt}
-       To execute: `/{command}`
-       ```
-     - **Mandatory hook** (`optional: false`):
-       ```
-       ## Extension Hooks
-
-       **Automatic Hook**: {extension}
-       Executing: `/{command}`
-       EXECUTE_COMMAND: {command}
-       ```
-   - If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
-
-Context for task generation: {ARGS}
-
-The tasks.md should be immediately executable - each task must be specific enough that an LLM can complete it without additional context.
+**Suggested next commands**: `/analyze` (consistency check) or `/sde-pipeline` (start the RALPH loop to implement).
 
 ## Task Generation Rules
 
