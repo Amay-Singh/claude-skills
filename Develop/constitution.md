@@ -21,7 +21,7 @@ Use model: **opus** (governance design requires deep reasoning)
 
 You are updating the project constitution at `runs/constitution.md`. This is the unified location read by `/plan` (constitution check), `/analyze` (conflict detection), and AutoGuardian (gate enforcement during the RALPH loop). This file is a TEMPLATE containing placeholder tokens in square brackets (e.g. `[PROJECT_NAME]`, `[PRINCIPLE_1_NAME]`). Your job is to (a) collect/derive concrete values, (b) fill the template precisely, and (c) propagate any amendments across dependent artifacts.
 
-**Note**: If `runs/constitution.md` does not exist yet, it should have been initialized from `specs/ and runs/ directories forconstitution-template.md` during project setup. If it's missing, copy the template first.
+**Note**: If `runs/constitution.md` does not exist yet, create it from scratch using the structure in step 3 below.
 
 Follow this execution flow:
 

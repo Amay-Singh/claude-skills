@@ -51,16 +51,16 @@ FAIL → REPAIR_PLAN emitted (see below)
 
 ## REPAIR_PLAN Format (on FAIL)
 
-Write to `runs/repair_plans/<task_id>.md`:
+Write to `runs/repair_plans/<gate>-<task_id>.md` (same path format as AutoGuardian):
 ```markdown
-# Repair Plan: <task_id>
-**Failed Gate**: Smoke Test
+# Repair Plan: Smoke Test — <task_id>
+**Failed Gate(s)**: Smoke Test
 **Severity**: CRITICAL / HIGH / MEDIUM
 **Route To**: CodeSync / PolishVerify
-**Issue**: <what failed and why>
-**Expected**: <what the spec says should happen>
-**Actual**: <what actually happened>
+**Issues**:
+1. <what failed> — Expected: <spec says> / Actual: <what happened>
 **Fix Guidance**: <specific suggestions>
+**Deadline**: Must resolve before next RALPH iteration
 ```
 
 ## Model

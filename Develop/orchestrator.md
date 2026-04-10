@@ -4,7 +4,10 @@ Detect the application path by searching the current working directory and its s
 
 ## Your duties:
 1. **State Reconciliation** — read IMPLEMENTATION_PLAN.md, count done/pending/blocked tasks, derive state.json counters. IMPLEMENTATION_PLAN.md is ALWAYS the source of truth.
-2. **Load feature context** — read `runs/feature.json` to get the current `feature_directory`. This points to `specs/<NNN>-<feature>/` where spec.md, plan.md, data-model.md, contracts/, and quickstart.md live.
+2. **Load feature context** — read `runs/feature.json`:
+   - If `"mode": "multi-feature"` → use `current_feature` for this iteration. Update `current_feature` when moving to next feature in Phase 7.
+   - If no `mode` field → single feature, use `feature_directory`
+   - This points to `specs/<NNN>-<feature>/` where spec.md, plan.md, data-model.md, contracts/, and quickstart.md live.
 3. Read `runs/checkpoint.md` for resume context
 4. **Load constitution** — if `runs/constitution.md` exists, load it. Principles inform task prioritization.
 5. Select the most important pending task from IMPLEMENTATION_PLAN.md

@@ -18,7 +18,9 @@ Use model: **opus** (this requires understanding the full spec context)
 ### 1. Understand the Miss
 
 1. Read the requirements document or change description from `$ARGUMENTS`
-2. Read `runs/feature.json` to find the current feature(s)
+2. Read `runs/feature.json` — check for `mode` field:
+   - If `"mode": "multi-feature"` → use `current_feature` as the active feature, or identify which feature the change affects from the requirements doc
+   - If no `mode` field → single feature, use `feature_directory`
 3. Read the existing `FEATURE_DIR/spec.md` to understand what was already specified
 4. Identify exactly what is:
    - **Missing** — requirement not in spec at all

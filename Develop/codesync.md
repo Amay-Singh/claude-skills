@@ -13,7 +13,12 @@ Detect the application path by searching the current working directory and its s
    - `FEATURE_DIR/contracts/` (if exists) — interface contracts (API endpoints, CLI schemas, etc.)
    - `FEATURE_DIR/research.md` (if exists) — technology decisions and rationale
 5. **Load constitution** — if `runs/constitution.md` exists, respect all MUST principles during implementation
-6. **Implement ONE task fully** — real business logic, not scaffolding. "Scaffolded" is NOT valid Done Evidence.
+6. **Check for repair plans** — scan `runs/repair_plans/` for any file routed to CodeSync. If found:
+   - Read the repair plan's `Issues` and `Fix Guidance`
+   - Fix the issue BEFORE starting new work
+   - Delete the repair plan file after resolving
+   - Log the fix in `runs/PROJECT_LOG.md`
+7. **Implement ONE task fully** — real business logic, not scaffolding. "Scaffolded" is NOT valid Done Evidence.
 7. **Write tests for the task** — every implemented task MUST have corresponding tests before it is considered done. Write tests that:
    - Cover the happy path and at least one error/edge case
    - Map directly to the acceptance criteria in the spec's Spec Reference

@@ -13,9 +13,11 @@ You **MUST** consider the user input before proceeding (if not empty).
 ## Model
 Use model: **sonnet** (documentation generation is structured work)
 
-## Locate Feature
+## Locate Feature(s)
 
-1. Read `runs/feature.json` to get all feature directories
+1. Read `runs/feature.json` and check for `mode` field:
+   - If `"mode": "multi-feature"` → iterate the `features` array, generate docs covering ALL features
+   - If no `mode` field → single feature, use `feature_directory`
 2. Read `runs/IMPLEMENTATION_PLAN.md` to confirm all tasks are `done`
 3. If tasks are still pending, WARN the user — docs may be incomplete
 
