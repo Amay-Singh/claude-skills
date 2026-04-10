@@ -36,4 +36,12 @@ IMPLEMENTATION PHASE (this command):
 
 Proceed autonomously through all pending tasks until IMPLEMENTATION_PLAN.md is complete.
 
+## Standards Reference
+
+All agents in the RALPH loop enforce rules from `Develop/standards/`:
+- **CodeSync** → Coding_Standards.md, MVC_Standards.md, Security_Standards.md
+- **PolishVerify** → All standards + red flags from Analysis_Standards.md
+- **AutoGuardian** → All standards as gates (MoSCoW, Roadmap, Coding, Security, CI/CD)
+- **RequirementsScribe** → MoSCoW_Standards.md, Analysis_Standards.md, Roadmap_Standards.md
+
 $ARGUMENTS

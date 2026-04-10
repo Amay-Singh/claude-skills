@@ -13,4 +13,37 @@ Detect the application path by searching the current working directory and its s
 8. If tests fail — fix before proceeding (backpressure)
 9. Set next_agent = "SmokeRunner"
 
+## Verification Rules (from `Develop/standards/`)
+
+### Code Quality Checks
+- Functions < 50 lines, classes < 200 lines — flag violations
+- No copy-pasted code — extract to shared utilities
+- Type hints/annotations present on all function signatures
+- Self-documenting names; comments only for complex logic
+
+### MVC / Architecture Checks
+- Models don't import from views or controllers
+- Views don't import directly from other app's models
+- Controllers contain no raw SQL — ORM/query builders only
+- Service layer used for complex multi-model operations
+- API endpoints versioned, with pagination/filtering/sorting on list endpoints
+
+### Security Checks (OWASP 2025)
+- No hardcoded credentials, API keys, or tokens anywhere in source
+- All inputs validated server-side with parameterized queries
+- CSRF protection on all state-changing operations
+- Output encoding (XSS prevention) on all user-facing output
+- Sensitive data masked in logs and error messages
+- Dependencies audited — no known critical vulnerabilities
+- AI-specific: sanitize all AI model inputs/outputs if applicable
+
+### Red Flags to Report
+- N+1 query patterns
+- Missing database indexes on foreign keys / frequently queried columns
+- Synchronous calls to external APIs (should be async)
+- Missing pagination on list endpoints
+- Large bundle sizes (>500KB)
+- Tight coupling between modules
+- Files >1000 lines
+
 $ARGUMENTS

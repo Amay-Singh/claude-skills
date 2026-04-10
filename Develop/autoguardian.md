@@ -13,6 +13,44 @@ Detect the application path and architecture tier by searching the current worki
 - PASS → next_agent = "Orchestrator"
 - FAIL → emit REPAIR_PLAN with issue taxonomy, route to responsible agent
 
+## Standards Enforcement (from `Develop/standards/`)
+
+AutoGuardian enforces these as hard gates. Violations → REPAIR_PLAN.
+
+### MoSCoW Validation Gate
+- MUST HAVE features: ≥90% test coverage required
+- SHOULD HAVE: ≥80% test coverage
+- Classification decision tree (see `standards/MoSCoW_Standards.md`):
+  - App unusable without it? → MUST. Legal/security requirement? → MUST. 10+ dependents? → MUST.
+  - Users notice immediately if missing? → SHOULD. Nice-to-have/cosmetic? → COULD.
+
+### Roadmap Validation Gate
+- Phase 0 (Infrastructure) is always first
+- All dependencies satisfied before dependent features
+- Phases progress easy → complex within same dependency level
+- Each phase has acceptance criteria and integration tests
+- Phase sizes ≤ 3 weeks; break larger phases down
+
+### Coding Standards Gate
+- Functions < 50 lines, classes < 200 lines
+- No raw SQL in controllers — ORM only
+- Cross-layer import violations (model ↔ view ↔ controller)
+- Type hints present on function signatures
+- Structured logging with correlation IDs
+
+### Security Gate (blocks merge on critical/high)
+- No hardcoded credentials in source
+- All inputs validated server-side; parameterized queries
+- CSRF protection on state-changing operations
+- No dependencies with known critical vulnerabilities
+- Secrets in env vars / vault, never in code
+
+### CI/CD Gate
+- Database migrations backward-compatible (for zero-downtime)
+- Rollback scripts exist for every migration
+- Health checks and readiness probes defined
+- Feature flags for gradual rollouts where applicable
+
 NEVER halt the pipeline.
 
 $ARGUMENTS

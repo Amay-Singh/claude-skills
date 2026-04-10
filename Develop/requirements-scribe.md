@@ -21,4 +21,52 @@ When generating specs, use the same structure as `/specify` output so downstream
 
 Acceptance criteria MUST be verifiable commands that SmokeRunner can execute.
 
+## MoSCoW Classification Rules (from `Develop/standards/MoSCoW_Standards.md`)
+
+Use this decision tree for every feature:
+
+```
+Is the app unusable without this feature?
+├─ YES → MUST HAVE
+└─ NO → Is there a legal/security requirement?
+   ├─ YES → MUST HAVE
+   └─ NO → Do 10+ other features depend on this?
+      ├─ YES → MUST HAVE
+      └─ NO → Would users notice immediately if missing?
+         ├─ YES → SHOULD HAVE
+         └─ NO → Is this nice-to-have or cosmetic?
+            ├─ YES → COULD HAVE
+            └─ NO → Is this not yet implemented?
+               ├─ YES → WON'T HAVE
+               └─ NO → Re-evaluate
+```
+
+Phase assignment: Phase 0 = Infrastructure (always first), Phase 1-2 = MUST, Phase 3-4 = SHOULD, Phase 5+ = COULD.
+Within-phase ordering: dependencies first → easy before hard → low-risk before high-risk.
+
+## Analysis Standards (from `Develop/standards/Analysis_Standards.md`)
+
+### Feature Extraction Techniques
+- **Routes/URLs**: Each route = potential feature
+- **Database models**: Each model = data feature
+- **UI components**: Each component = UI feature
+- **API endpoints**: Each endpoint = service feature
+- **Background jobs**: Each job = automation feature
+- **Tests**: Test names often describe features
+
+### Business Logic Extraction
+- Validation logic (model/form validators)
+- Calculation methods (pricing, scoring)
+- State machines (status transitions)
+- Permission checks (authorization logic)
+- Conditional workflows (business decisions)
+
+### Every Feature Must Have
+- Unique ID (FR-M-001)
+- Clear name + detailed description
+- Dependencies (what it requires) + Dependents (what requires it)
+- Acceptance criteria (verifiable commands)
+- Source files (where implemented)
+- MoSCoW classification with documented reason
+
 $ARGUMENTS

@@ -17,9 +17,40 @@ Detect the application path by searching the current working directory and its s
 7. Update IMPLEMENTATION_PLAN.md with Status: `done` and non-empty Done Evidence
 8. Set next_agent = "PolishVerify"
 
-## Standards (always enforced):
-- No hardcoded secrets, validate all inputs (OWASP)
-- Use existing libraries before custom code (Library-First)
-- Follow project conventions visible in existing codebase
+## Standards (always enforced)
+
+Full reference: `Develop/standards/` — the critical rules CodeSync MUST follow:
+
+### Coding Standards
+- Functions < 50 lines, classes < 200 lines
+- Clear self-documenting names (`calculateTotalPrice` not `calc`)
+- Comments for complex logic only — code should be self-explanatory
+- DRY, YAGNI — no speculative abstractions
+- Type hints/annotations for all function signatures
+- Minimize dependencies — only add what's needed
+- Prefer O(n) over O(n²); use indexes; avoid N+1 queries
+- Leverage framework built-ins (ORM, scaffolding, generators) before custom code
+- Structured logging with correlation IDs
+
+### MVC / Architecture Standards
+- **Models**: data logic only (schemas, rules, validations). NO UI or request-handling logic.
+- **Views**: UI rendering only. NO business logic.
+- **Controllers**: thin — delegate to service layer for complex logic. NO raw SQL.
+- Cross-layer rule: Views NEVER import from other app's models. Models NEVER import from views/controllers.
+- Add a service layer between controllers and models for multi-model operations
+- API-first: RESTful or GraphQL, versioned (`/api/v1/`), with pagination/filtering/sorting
+- Each service independently buildable, testable, deployable
+- Services communicate via APIs or message queues only — no direct cross-service imports
+- Shared code in `packages/` as installable dependencies, not copy-pasted
+
+### Security Standards
+- **NEVER** hardcode credentials, API keys, connection strings, or tokens in source code
+- Store secrets in env vars, Key Vault, or Secrets Manager (`.env` in `.gitignore` for local)
+- Validate ALL inputs server-side (never trust client-side alone)
+- Parameterized queries for all DB operations (prevent SQL injection)
+- Output encoding to prevent XSS; CSRF protection on state-changing operations
+- OAuth 2.0 / OpenID Connect for API auth; JWT with proper expiration and refresh rotation
+- RBAC (least privilege access); data masking in logs for sensitive fields
+- HTTPS for all communications; encrypt sensitive data at rest (AES-256) and in transit (TLS 1.3)
 
 $ARGUMENTS

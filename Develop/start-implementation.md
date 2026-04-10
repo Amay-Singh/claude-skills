@@ -47,6 +47,15 @@ Run the `/specify` logic but with **NO assumptions**:
 3. Generate the initial `specs/` directory and `runs/feature.json`
 4. Write the high-level spec to `FEATURE_DIR/spec.md`
 5. Identify all features/phases that will need individual specs
+6. **Apply MoSCoW classification** to every feature using the decision tree:
+   - App unusable without it? → MUST. Legal/security? → MUST. 10+ dependents? → MUST.
+   - Users notice if missing? → SHOULD. Nice-to-have? → COULD. Not yet implemented? → WON'T.
+7. **Order by Roadmap Standards**: Phase 0 = Infrastructure first, then MUST → SHOULD → COULD. Within each level: dependencies first → easy before hard → low-risk before high-risk.
+8. **Detect architecture decisions** that need to be made (and asked about in Phase 3):
+   - MVC vs MVVM vs MVP? Monolith vs microservices vs modular monolith?
+   - RESTful vs GraphQL? Relational vs NoSQL?
+   - Auth approach? Caching strategy? Message queue needs?
+   - These are NOT assumptions to make — they are questions to ask.
 
 ---
 
@@ -61,6 +70,16 @@ Run the `/clarify` logic **repeatedly** until there are ZERO open questions.
 - Present ONE question at a time
 - After each answer, integrate it into the spec immediately
 - After integrating, re-scan for new ambiguities that may have emerged from the answer
+- **Architecture & tech decisions are part of clarification** — these MUST be asked, not assumed:
+  - Architecture pattern: MVC, MVVM, MVP, Clean Architecture, microservices, modular monolith
+  - API style: REST, GraphQL, gRPC
+  - Database: relational (Postgres, MySQL) vs NoSQL (MongoDB, DynamoDB) vs hybrid
+  - Auth: OAuth2, session-based, JWT, third-party (Auth0, Supabase Auth)
+  - Hosting/deployment: cloud provider, serverless vs containers, CDN
+  - Caching: Redis, in-memory, CDN, none
+  - Background processing: message queues, cron jobs, none
+  - Frontend: SPA vs SSR vs static, framework choice
+  - Monitoring/observability: logging, metrics, tracing approach
 - **Loop termination**: Only stop when a full scan of ALL categories returns zero Partial or Missing items:
   - Functional Scope & Behavior
   - Domain & Data Model
