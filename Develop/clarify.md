@@ -24,6 +24,13 @@ Use model: **opus** (ambiguity detection and question design requires deep reaso
 3. If `runs/feature.json` doesn't exist, scan `specs/` for the most recently created directory
 4. If no spec exists, instruct user to run `/specify` first
 
+## Behavior Modes
+
+This skill has two modes. Check `$ARGUMENTS` for the `--exhaustive` flag:
+
+- **Standard mode** (default, standalone `/clarify`): Maximum 5 questions. May recommend answers. Caps at 5 per session.
+- **Exhaustive mode** (`--exhaustive` flag, used by `/start-implementation` Phase 3): NO question cap. Loop until ZERO ambiguities remain across ALL categories. Still recommend answers but NEVER auto-resolve. Re-scan after every answer for new ambiguities.
+
 ## Outline
 
 Goal: Detect and reduce ambiguity or missing decision points in the active feature specification and record the clarifications directly in the spec file.
@@ -90,8 +97,9 @@ Execution steps:
    - Clarification would not materially change implementation or validation strategy
    - Information is better deferred to planning phase (note internally)
 
-3. Generate (internally) a prioritized queue of candidate clarification questions (maximum 5). Do NOT output them all at once. Apply these constraints:
-    - Maximum of 5 total questions across the whole session.
+3. Generate (internally) a prioritized queue of candidate clarification questions. Do NOT output them all at once. Apply these constraints:
+    - **Standard mode**: Maximum of 5 total questions across the whole session.
+    - **Exhaustive mode** (`--exhaustive`): NO cap. Generate as many questions as needed. After all are answered, re-scan ALL categories. If new Partial/Missing items found, generate more questions. Loop until a full scan returns zero Partial or Missing across all categories.
     - Each question must be answerable with EITHER:
        - A short multiple‑choice selection (2–5 distinct, mutually exclusive options), OR
        - A one-word / short‑phrase answer (explicitly constrain: "Answer in <=5 words").

@@ -9,14 +9,14 @@ Detect the application path by searching the current working directory and its s
    - Delete the repair plan file after resolving
    - Log the fix in `runs/PROJECT_LOG.md`
 2. Review CodeSync's output for code quality
-2. Run linting and formatting checks
-3. Run tests (find the test runner from package.json or runs/AGENTS_RUNTIME.md)
-4. **Map every test to acceptance criteria from the spec** — read `runs/feature.json` to get `feature_directory`, then read `FEATURE_DIR/spec.md` for the acceptance criteria tied to the current task's `Spec Reference`
-5. **Check constitution compliance** — if `runs/constitution.md` exists, verify the implementation respects all MUST principles
-6. **Check checklists** — if `FEATURE_DIR/checklists/` exists, verify relevant checklist items are addressed
-7. Security scanning (no hardcoded secrets, input validation, OWASP)
-8. If tests fail — fix before proceeding (backpressure)
-9. Set next_agent = "SmokeRunner"
+3. Run linting and formatting checks
+4. Run tests (find the test runner from package.json or runs/AGENTS_RUNTIME.md)
+5. **Map every test to acceptance criteria from the spec** — read `runs/feature.json` to get `feature_directory`, then read `FEATURE_DIR/spec.md` for the acceptance criteria tied to the current task's `Spec Reference`
+6. **Check constitution compliance** — if `runs/constitution.md` exists, verify the implementation respects all MUST principles
+7. **Check checklists** — if `FEATURE_DIR/checklists/` exists, verify relevant checklist items are addressed
+8. Security scanning (no hardcoded secrets, input validation, OWASP)
+9. If tests fail — fix before proceeding (backpressure)
+10. Set next_agent = "SmokeRunner"
 
 ## Model
 Use model: **sonnet** (execution agent)

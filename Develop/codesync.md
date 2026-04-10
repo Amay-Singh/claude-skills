@@ -19,13 +19,13 @@ Detect the application path by searching the current working directory and its s
    - Delete the repair plan file after resolving
    - Log the fix in `runs/PROJECT_LOG.md`
 7. **Implement ONE task fully** — real business logic, not scaffolding. "Scaffolded" is NOT valid Done Evidence.
-7. **Write tests for the task** — every implemented task MUST have corresponding tests before it is considered done. Write tests that:
+8. **Write tests for the task** — every implemented task MUST have corresponding tests before it is considered done. Write tests that:
    - Cover the happy path and at least one error/edge case
    - Map directly to the acceptance criteria in the spec's Spec Reference
    - Are runnable by PolishVerify (use the project's test runner)
    - Test-first is preferred: write the test, watch it fail, implement, watch it pass
-8. Update IMPLEMENTATION_PLAN.md with Status: `done` and non-empty Done Evidence (must include what was implemented AND what tests were written)
-9. Set next_agent = "PolishVerify"
+9. Update IMPLEMENTATION_PLAN.md with Status: `done` and non-empty Done Evidence (must include what was implemented AND what tests were written)
+10. Set next_agent = "PolishVerify"
 
 ## Model
 Use model: **sonnet** (execution agent)

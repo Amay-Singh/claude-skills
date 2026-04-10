@@ -68,7 +68,7 @@ Run the `/specify` logic with `--no-assumptions` flag (strict mode — NO assump
 
 ## Phase 3: Clarify — Exhaustive Loop (NO CAP)
 
-Run the `/clarify` logic **repeatedly** until there are ZERO open questions.
+Run the `/clarify` logic with `--exhaustive` flag **repeatedly** until there are ZERO open questions.
 
 **Rules — different from standard /clarify:**
 - There is NO 5-question cap. Ask as many as needed.
