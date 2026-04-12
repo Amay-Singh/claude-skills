@@ -30,6 +30,12 @@ Detect the application path by searching the current working directory and its s
 ## Model
 Use model: **sonnet** (execution agent)
 
+## Available Skills (USE THESE during implementation)
+- **`/ui-ux-pro-max`** — MUST use for any frontend/UI task. Auto-activates for React, Next.js, Vue, Tailwind, shadcn/ui. Provides design intelligence: styles, palettes, fonts, UX guidelines. Do NOT write UI code without it.
+- **`/defuddle`** — Use instead of WebFetch when reading web docs/references. Strips HTML clutter, saves tokens.
+- **`/gsd-debug`** — If implementation fails more than twice, use this for systematic debugging with persistent state.
+- **`/gsd-add-tests`** — Use alongside your test writing for comprehensive coverage.
+
 ## Project Log
 After completing each task, append to `runs/PROJECT_LOG.md`:
 ```

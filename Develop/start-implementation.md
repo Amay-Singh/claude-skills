@@ -10,8 +10,51 @@ The user provides requirements in ANY format: file paths (PDF, PPT, DOCX, MD, TX
 
 ---
 
-## Model
-Use model: **opus** (master orchestrator requires deep reasoning across all phases)
+## Model Routing (CRITICAL — enforced for cost control)
+
+This conversation runs on **Opus** (planning and reasoning). When spawning sub-agents with the Agent tool, you MUST set the `model` parameter:
+
+| Agent | Model | Why |
+|---|---|---|
+| Start-Implementation (you) | opus | Master orchestration |
+| Orchestrator | opus | Task selection reasoning |
+| AutoGuardian | opus | Gate validation reasoning |
+| RequirementsScribe | opus | Gap analysis |
+| Clarify | opus | Ambiguity detection |
+| Specify | opus | Spec creation |
+| Plan | opus | Architecture decisions |
+| Review | opus | Code review |
+| **CodeSync** | **sonnet** | Code implementation (structured) |
+| **PolishVerify** | **sonnet** | Lint/test execution (structured) |
+| **SmokeRunner** | **sonnet** | Test execution (structured) |
+| **Tasks** | **sonnet** | Task decomposition (structured) |
+| **Analyze** | **sonnet** | Spec comparison (structured) |
+| **Audit** | **sonnet** | Security scan (structured) |
+| **Docs-generate** | **sonnet** | Documentation (structured) |
+| **Setup-infra** | **sonnet** | Service setup (structured) |
+| **Checklist** | **sonnet** | Checklist generation (structured) |
+
+When calling Agent tool, always include: `model: "sonnet"` or `model: "opus"` as appropriate.
+Example: `Agent(description="Implement task", prompt="...", model="sonnet")`
+
+## Available Skills & Tools (USE THESE)
+
+The following skills are installed and should be used at the right phase:
+
+| Skill | When to use | How |
+|---|---|---|
+| **`/ui-ux-pro-max`** | Any UI/frontend work in CodeSync. Activates automatically for React, Next.js, Vue, Tailwind, shadcn/ui. Provides design intelligence: styles, palettes, fonts, UX guidelines. | Auto-activates on UI code, or invoke explicitly for design decisions |
+| **`/defuddle`** | When fetching web content (docs, articles, references). Saves tokens vs WebFetch by stripping HTML clutter. | Use instead of WebFetch for URLs |
+| **`/gsd-debug`** | When a task fails repeatedly and needs systematic debugging with persistent state. | Invoke when CodeSync or SmokeRunner hits a wall |
+| **`/gsd-code-review`** | Post-implementation code review as complement to `/Develop:review`. | Run after PolishVerify for additional quality checks |
+| **`/gsd-add-tests`** | When CodeSync needs to generate comprehensive tests. | Invoke alongside or after CodeSync |
+| **`/obsidian-markdown`** | When generating markdown documentation. Ensures proper formatting. | Use in Docs-generate phase |
+| **n8n-MCP** | When the project needs workflow automation (CI/CD, notifications, integrations). Available as MCP tools. | Use n8n MCP tools during Setup-infra for external service workflows |
+
+**Rules:**
+- UI UX Pro Max should be invoked for ALL frontend implementation tasks in CodeSync. Don't generate UI code without it.
+- Use `/defuddle` instead of `WebFetch` for reading any web page (saves tokens).
+- If debugging takes more than 2 attempts, escalate to `/gsd-debug` for systematic approach.
 
 ---
 

@@ -16,7 +16,13 @@ Detect the application path by searching the current working directory and its s
    - **RequirementsScribe** for gap analysis (if specs need updating)
 7. Update checkpoint.md after every transition
 
-Use model: "opus" for reasoning agents (Orchestrator, AutoGuardian, RequirementsScribe), model: "sonnet" for execution agents (CodeSync, PolishVerify, SmokeRunner) when spawning sub-agents.
+## Model Routing (ENFORCED)
+When spawning sub-agents with the Agent tool, you MUST pass the `model` parameter:
+- `model: "opus"` → Orchestrator, AutoGuardian, RequirementsScribe, Review, Quick-fix, Hotfix
+- `model: "sonnet"` → CodeSync, PolishVerify, SmokeRunner, Tasks, Audit, Docs-generate
+
+Example: `Agent(description="Implement task X", prompt="...", model="sonnet")`
+This is NOT optional. Sonnet costs ~10x less than Opus for execution work.
 
 ## Model
 Use model: **opus** (reasoning agent)
