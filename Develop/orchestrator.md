@@ -24,6 +24,18 @@ When spawning sub-agents with the Agent tool, you MUST pass the `model` paramete
 Example: `Agent(description="Implement task X", prompt="...", model="sonnet")`
 This is NOT optional. Sonnet costs ~10x less than Opus for execution work.
 
+## Tool Scoping (ENFORCED — reduces token cost)
+Only give each sub-agent the tools it needs. Every loaded tool/MCP costs tokens in context.
+
+**Minimal tool sets per agent:**
+- **CodeSync** → `Read,Write,Edit,Bash,Glob,Grep,Agent` + `/ui-ux-pro-max` only if frontend task
+- **PolishVerify** → `Read,Bash,Glob,Grep`
+- **SmokeRunner** → `Read,Bash,Glob,Grep`
+- **AutoGuardian** → `Read,Glob,Grep,Bash`
+- **RequirementsScribe** → `Read,Write,Edit,Glob,Grep`
+
+**If an agent needs more tools**, it reports back. You add the tool and respawn. Log escalations in `runs/PROJECT_LOG.md` so future spawns include them.
+
 ## Model
 Use model: **opus** (reasoning agent)
 

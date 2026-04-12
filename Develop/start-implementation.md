@@ -37,24 +37,58 @@ This conversation runs on **Opus** (planning and reasoning). When spawning sub-a
 When calling Agent tool, always include: `model: "sonnet"` or `model: "opus"` as appropriate.
 Example: `Agent(description="Implement task", prompt="...", model="sonnet")`
 
-## Available Skills & Tools (USE THESE)
+## Tool Scoping (CRITICAL — reduces token usage per agent)
 
-The following skills are installed and should be used at the right phase:
+Every MCP server and skill loaded into an agent's context costs tokens even if unused. Only give each agent what it needs. You (Opus/Start-Implementation) hold the full map. Sub-agents get minimal sets.
 
-| Skill | When to use | How |
+### Per-Agent Allowed Tools
+
+When spawning sub-agents, pass `--allowedTools` (or the equivalent Agent parameter) with ONLY the tools listed:
+
+| Agent | Allowed Tools | Notes |
 |---|---|---|
-| **`/ui-ux-pro-max`** | Any UI/frontend work in CodeSync. Activates automatically for React, Next.js, Vue, Tailwind, shadcn/ui. Provides design intelligence: styles, palettes, fonts, UX guidelines. | Auto-activates on UI code, or invoke explicitly for design decisions |
-| **`/defuddle`** | When fetching web content (docs, articles, references). Saves tokens vs WebFetch by stripping HTML clutter. | Use instead of WebFetch for URLs |
-| **`/gsd-debug`** | When a task fails repeatedly and needs systematic debugging with persistent state. | Invoke when CodeSync or SmokeRunner hits a wall |
-| **`/gsd-code-review`** | Post-implementation code review as complement to `/Develop:review`. | Run after PolishVerify for additional quality checks |
-| **`/gsd-add-tests`** | When CodeSync needs to generate comprehensive tests. | Invoke alongside or after CodeSync |
-| **`/obsidian-markdown`** | When generating markdown documentation. Ensures proper formatting. | Use in Docs-generate phase |
-| **n8n-MCP** | When the project needs workflow automation (CI/CD, notifications, integrations). Available as MCP tools. | Use n8n MCP tools during Setup-infra for external service workflows |
+| **CodeSync** | `Read,Write,Edit,Bash,Glob,Grep,Agent` + `ui-ux-pro-max` (if frontend task) | No MCP servers unless needed |
+| **PolishVerify** | `Read,Bash,Glob,Grep` | Just needs to read code and run linters/tests |
+| **SmokeRunner** | `Read,Bash,Glob,Grep` | Just needs to run test commands |
+| **AutoGuardian** | `Read,Glob,Grep,Bash` | Reads artifacts, runs checks |
+| **RequirementsScribe** | `Read,Write,Edit,Glob,Grep` | Reads/writes specs |
+| **Tasks** | `Read,Write,Edit,Glob,Grep` | Generates task files |
+| **Analyze** | `Read,Glob,Grep` | Read-only comparison |
+| **Audit** | `Read,Bash,Glob,Grep` | Security scans, dependency checks |
+| **Docs-generate** | `Read,Write,Edit,Glob,Grep` + `obsidian-markdown` (if markdown docs) | Documentation writing |
+| **Setup-infra** | `Read,Write,Edit,Bash,Glob,Grep` + `mcp__n8n-mcp__*` (if workflows needed) | External service setup |
+| **Review** | `Read,Glob,Grep,Bash` | Code review is read-only |
+| **Checklist** | `Read,Write,Glob,Grep` | Generates checklist files |
 
-**Rules:**
-- UI UX Pro Max should be invoked for ALL frontend implementation tasks in CodeSync. Don't generate UI code without it.
-- Use `/defuddle` instead of `WebFetch` for reading any web page (saves tokens).
-- If debugging takes more than 2 attempts, escalate to `/gsd-debug` for systematic approach.
+### Dynamic Tool Escalation
+
+If a sub-agent reports it needs a tool it doesn't have:
+1. The agent returns with a message like "Need tool X for Y"
+2. Opus (you) adds that tool to the agent's allowlist
+3. Respawn the agent with the expanded set
+4. **Log the escalation** in `runs/PROJECT_LOG.md` so future spawns of that agent type include it:
+   ```
+   ## [YYYY-MM-DD] Tool Escalation
+   - Agent: CodeSync
+   - Added: mcp__playwright__* (needed for E2E test verification)
+   - Reason: Task required browser testing
+   ```
+5. Update the allowlist above for that agent type for this project
+
+### Available Skills Reference (Opus only — do NOT load all into sub-agents)
+
+| Skill | When to inject into sub-agent |
+|---|---|
+| **`/ui-ux-pro-max`** | CodeSync doing frontend work (React, Next.js, Vue, Tailwind, shadcn/ui) |
+| **`/defuddle`** | Any agent that needs to read web content (saves tokens vs WebFetch) |
+| **`/gsd-debug`** | CodeSync or SmokeRunner failing >2 times on same task |
+| **`/gsd-code-review`** | After PolishVerify, as additional quality check |
+| **`/gsd-add-tests`** | CodeSync when test coverage is insufficient |
+| **`/obsidian-markdown`** | Docs-generate when output is markdown |
+| **n8n-MCP** | Setup-infra when project needs workflow automation |
+| **Playwright MCP** | Only if E2E browser testing is required |
+
+**Default rule: Start minimal. Escalate only when needed. Every tool in context costs tokens.**
 
 ---
 
