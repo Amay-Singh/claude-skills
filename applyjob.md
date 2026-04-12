@@ -173,8 +173,8 @@ Track all URLs seen in `/Users/amays/Desktop/Job Hunt/scan_history.tsv` to avoid
 - `job_evaluated.csv` — jobs that were evaluated but not applied to (columns: Company, Job Title, Score, Archetype, Reason Skipped, URL, Date)
 
 **Resume System:**
-- Base resume: `/Users/amays/Desktop/Resumes/Amay_Resume_Signify_5.0.pdf`
-- Base .tex source: `/Users/amays/Desktop/Resumes/Amay_Resume_Signify_5.0.tex`
+- Base resume: `/Users/amays/Desktop/Resumes/Amay_Resume_Signify_6.0.pdf`
+- Base .tex source: `/Users/amays/Desktop/Resumes/Amay_Resume_Signify_6.0.tex`
 - Tailored resumes saved to: `/Users/amays/Desktop/Resumes/Tailored/` (create if doesn't exist)
 - Tailored resume naming: `Amay_Resume_[CompanyName]_[JobTitle]_[YYYY-MM-DD].pdf` (e.g., `Amay_Resume_Stripe_SeniorSWE_2026-04-07.pdf`)
 - Cover letters saved to: `/Users/amays/Desktop/Resumes/Tailored/CoverLetter_[CompanyName]_[JobTitle]_[YYYY-MM-DD].pdf`
@@ -186,7 +186,7 @@ Track all URLs seen in `/Users/amays/Desktop/Job Hunt/scan_history.tsv` to avoid
 
 ## Pre-Flight: Base Resume Check
 Before starting the bot, verify the base resume is up to date:
-1. Check if `Amay_Resume_Signify_5.0.tex` exists and when it was last modified
+1. Check if `Amay_Resume_Signify_6.0.tex` exists and when it was last modified
 2. If the base resume is older than 30 days, suggest running `/make-resume` first to refresh it with current LinkedIn market data
 3. `/make-resume` will scrape live job postings, run a skills gap analysis, and rebuild the base resume with ATS-optimized keywords — this makes every tailored resume downstream stronger
 4. Once the base resume is current, the bot's per-job tailoring (below) handles the fine-tuning
@@ -196,7 +196,7 @@ Before starting the bot, verify the base resume is up to date:
 When the bot clicks on a job listing and reads the job description, it should:
 
 1. Extract 15-20 keywords from the JD
-2. Compare against the base resume (`Amay_Resume_Signify_5.0.tex`)
+2. Compare against the base resume (`Amay_Resume_Signify_6.0.tex`)
 3. If 70%+ of the required skills already appear in the base resume, use the base resume as-is
 4. If 50-70% match, generate a quick tailored resume (inline):
    - Read the base .tex file
@@ -230,8 +230,8 @@ Examples of legitimate reformulation:
 - GitHub: https://github.com/Amay-Singh
 - Location: San Francisco, CA
 - US Citizen
-- Base Resume: `/Users/amays/Desktop/Resumes/Amay_Resume_Signify_5.0.pdf`
-- Base .tex: `/Users/amays/Desktop/Resumes/Amay_Resume_Signify_5.0.tex`
+- Base Resume: `/Users/amays/Desktop/Resumes/Amay_Resume_Signify_6.0.pdf`
+- Base .tex: `/Users/amays/Desktop/Resumes/Amay_Resume_Signify_6.0.tex`
 
 ## Search Criteria
 - Roles: Senior SWE, SWE, Full Stack, Senior Backend, Staff SWE, Application Engineer, Senior Full Stack, Backend, AI Engineer, Prompt Engineer
