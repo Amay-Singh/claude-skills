@@ -1,0 +1,12 @@
+# never publish candidate data
+applyjob/apply-prompt.local.md
+applyjob/ats_credentials.txt
+applyjob/*.csv
+applyjob/logs/
+applyjob/jd/
+applyjob/resumes/
+applyjob/PAUSE
+*.pdf
+*.png
+chrome_profile/
+__pycache__/
