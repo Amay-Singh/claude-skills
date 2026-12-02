@@ -12,7 +12,7 @@ scrape (xlsx of postings)  ->  apply_queue.csv  ->  fit_check.py  ->  tailor_run
 
 | File | Purpose |
 |---|---|
-| `apply_queue.csv` | Source of truth, one row per job. Columns: `id, fit, company, title, ats, url, pay_max, status, resume, notes`. Statuses: `queued, in_progress, applied, needs_user, broken, bot_detected, skipped`. Gitignored. |
+| `apply_queue.csv` | Source of truth, one row per job. Columns: `id, fit, company, title, ats, url, location, pay_max, status, resume, notes` (`location` and `pay_max` optional; the setup filters use them). Statuses: `queued, in_progress, applied, needs_user, broken, bot_detected, skipped`. Gitignored. |
 | `apply_log.csv` | Append-only result log (ts, id, company, title, ats, status, notes, resume, url). |
 | `driver.py` | Runs one `claude -p` worker per job with Playwright MCP attached to the bot Chrome over CDP (`mcp-config.json`, 127.0.0.1:9222). Kills orphaned MCP processes and closes stray tabs between jobs. |
 | `apply-prompt.md` | Worker instructions template. Copy to `apply-prompt.local.md` (gitignored) and fill the candidate profile placeholders; the driver prefers the `.local` file. |
@@ -22,7 +22,7 @@ scrape (xlsx of postings)  ->  apply_queue.csv  ->  fit_check.py  ->  tailor_run
 | `resumes/` | The only folder the browser tool may upload from. Gitignored. |
 | `logs/` | Per-job worker transcripts and `driver_run*.txt` run logs. Gitignored. |
 
-Environment variables: `APPLY_QUEUE`, `SCRAPE_DIR`, `RESUME_GENERAL_TEX`, `RESUME_HEALTH_TEX`, `CANDIDATE_NOT_HAVE`, `TAILORED_DIR`, `SKIP_TITLE_REGEX`, `STRETCH_TITLE_REGEX` (see Setup).
+Environment variables: `APPLY_QUEUE`, `SCRAPE_DIR`, `RESUME_GENERAL_TEX`, `RESUME_HEALTH_TEX`, `CANDIDATE_NOT_HAVE`, `TAILORED_DIR`, `SKIP_TITLE_REGEX`, `STRETCH_TITLE_REGEX`, `LOCATION_REGEX`, `MIN_PAY` (see Setup).
 
 ## Setup: calibrate to the candidate (do this first, every new candidate)
 
@@ -30,9 +30,11 @@ Nothing about seniority, titles or skills is fixed in this skill. Before buildin
 
 1. **Read the resume.** Open the candidate's current resume (`.tex` or `.pdf`) and note: most recent title, total full-time years, whether they have led people or owned architecture, and the level words they already carry (Associate, Mid, Senior, Staff, Principal, Manager).
 2. **Propose a level band and ask.** From the resume, suggest the highest title family they should apply to and the lowest they would accept, then ask the candidate to confirm or change it. Example questions: "Your resume reads as Senior with 5 years. Should I skip Staff, Principal and Lead titles?" or "You have 2 years. Apply to Software Engineer II and below, skip Senior?" Never decide this alone; the candidate knows how they will be assessed.
-3. **Ask about floor and exclusions too.** Internships, New Grad, Manager tracks, QA or SDET, clearance roles, on-site-only locations. Record the answers.
-4. **Write the answers down** as `SKIP_TITLE_REGEX` (titles to mark `skipped`) and `STRETCH_TITLE_REGEX` (titles to apply to last) in the environment or a local `.env`, and put the same facts in `apply-prompt.local.md` so the worker answers "years of experience" and "current level" questions consistently.
-5. **Re-ask when the resume changes.** A new role or a promotion moves the band.
+3. **Ask about floor and exclusions too.** Internships, New Grad, Manager tracks, QA or SDET, clearance roles. Record the answers.
+4. **Ask about location.** Read the address and any "open to relocation" or "remote" line on the resume, then ask: which metro areas or states, remote only or hybrid or on-site accepted, willing to relocate and where, and whether the candidate needs sponsorship (this changes which postings are worth applying to). Record it as `LOCATION_REGEX`, matched against the queue's `location` column; rows that do not match are marked `skipped`. The same answer fills the address and relocation lines in `apply-prompt.local.md`.
+5. **Ask about pay.** Ask for the minimum base pay they would accept and the number to type when a form demands one. Record the floor as `MIN_PAY` (rows whose `pay_max` is below it are marked `skipped`; rows with no pay data are kept) and the target as `{{SALARY}}` in `apply-prompt.local.md`. Do not infer these from the resume; levels.fyi or Glassdoor can inform the suggestion, the candidate decides.
+6. **Write the answers down** as environment variables or a local `.env` (gitignored), and put the same facts in `apply-prompt.local.md` so the worker answers "years of experience", "current level", "location" and "salary" questions consistently.
+7. **Re-ask when the resume changes.** A new role, a move or a promotion moves the band.
 
 Example regexes:
 
@@ -42,7 +44,15 @@ Example regexes:
 | 5 years, senior ceiling | `\b(staff|principal|distinguished|technical leader|lead)\b|\(technical leadership\)|\b[LP]MTS\b` | `\bsenior\b.*\b(architect|ii)\b` |
 | 10 years, staff target | `\b(principal|distinguished|fellow|director|vp)\b` | `\bprincipal\b` |
 
-The driver reads both variables; with neither set it applies to every queued row in fit order.
+Example location and pay settings:
+
+| Candidate | `LOCATION_REGEX` | `MIN_PAY` |
+|---|---|---|
+| Bay Area, hybrid ok, no relocation | `san francisco\|bay area\|oakland\|san mateo\|palo alto\|mountain view\|sunnyvale\|santa clara\|san jose\|remote` | `200000` |
+| Remote only, anywhere in the US | `remote` | `150000` |
+| Open to relocation within the US | `united states\|, [A-Z]{2}\b\|remote` | `120000` |
+
+The driver reads all four variables; with none set it applies to every queued row in fit order.
 
 ## Driver flags
 
@@ -55,7 +65,7 @@ python3 -I driver.py [--retry-status needs_user,broken] [--only-ats google,apple
 - Create a file named `PAUSE` in the folder to stop after the current job. Delete it before relaunching.
 - The driver loads the prompt once at startup; after editing the prompt, pause and relaunch.
 - Rows whose notes contain `limit of 3 applications` or `captcha`, and rows with status `skipped`, are never retried automatically. Use `--ids` to force one.
-- Order: highest `fit` first, titles not matching `STRETCH_TITLE_REGEX` before those that do, higher `pay_max` first. Titles matching `SKIP_TITLE_REGEX` are marked `skipped` at startup and never run.
+- Order: highest `fit` first, titles not matching `STRETCH_TITLE_REGEX` before those that do, higher `pay_max` first. At startup the driver marks `skipped` every row whose title matches `SKIP_TITLE_REGEX`, whose `location` fails `LOCATION_REGEX`, or whose `pay_max` is below `MIN_PAY`; those rows never run.
 - `DRIVER_DONE` on the last line of the run log carries the final status counter.
 
 ## Bot Chrome

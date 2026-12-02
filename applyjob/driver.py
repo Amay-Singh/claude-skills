@@ -17,6 +17,8 @@ lock = threading.Lock()
 # Level band agreed with the candidate during setup (see applyjob.md). Both optional.
 SKIP_RE = re.compile(os.environ["SKIP_TITLE_REGEX"], re.I) if os.environ.get("SKIP_TITLE_REGEX") else None
 STRETCH_RE = re.compile(os.environ["STRETCH_TITLE_REGEX"], re.I) if os.environ.get("STRETCH_TITLE_REGEX") else None
+LOC_RE = re.compile(os.environ["LOCATION_REGEX"], re.I) if os.environ.get("LOCATION_REGEX") else None
+MIN_PAY = float(os.environ["MIN_PAY"]) if os.environ.get("MIN_PAY") else None
 
 def load(): return list(csv.DictReader(open(QUEUE)))
 def save(rows):
@@ -101,12 +103,20 @@ def run(r):
     return jid, st
 
 rows = load()
-if SKIP_RE:
-    skipped_now = [r for r in rows if r["status"] in {"queued", "needs_user", "broken"} and SKIP_RE.search(r["title"])]
-    for r in skipped_now:
-        r["status"] = "skipped"; r["notes"] = (r["notes"] + " | title outside the candidate's level band (SKIP_TITLE_REGEX)")[:600]
-    if skipped_now:
-        save(rows); print(f"{len(skipped_now)} rows marked skipped by SKIP_TITLE_REGEX", flush=True)
+def out_of_band(r):
+    """reason a row falls outside the band agreed with the candidate during setup, or None"""
+    if SKIP_RE and SKIP_RE.search(r["title"]): return "title outside the candidate's level band (SKIP_TITLE_REGEX)"
+    if LOC_RE and r.get("location") and not LOC_RE.search(r["location"]): return "location outside the candidate's area (LOCATION_REGEX)"
+    try: pay = float(r.get("pay_max") or 0)
+    except Exception: pay = 0
+    if MIN_PAY and pay and pay < MIN_PAY: return f"pay_max {int(pay)} below the candidate's floor (MIN_PAY)"
+    return None
+skipped_now = 0
+for r in rows:
+    if r["status"] in {"queued", "needs_user", "broken"}:
+        why = out_of_band(r)
+        if why: r["status"] = "skipped"; r["notes"] = (r["notes"] + " | " + why)[:600]; skipped_now += 1
+if skipped_now: save(rows); print(f"{skipped_now} rows marked skipped by the setup filters", flush=True)
 want = {"queued"} | (set(args.retry_status.split(",")) if args.retry_status else set())
 todo = [r for r in rows if r["status"] in want and r["resume"]]
 if args.only_ats: todo = [r for r in todo if r["ats"] in args.only_ats.split(",")]
