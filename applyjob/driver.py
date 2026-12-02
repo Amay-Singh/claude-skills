@@ -14,6 +14,9 @@ _pp = os.path.join(HERE, "apply-prompt.local.md")
 tmpl = open(_pp if os.path.exists(_pp) else os.path.join(HERE, "apply-prompt.md")).read()
 pw = dict(l.strip().split("=", 1) for l in open(os.path.join(HERE, "ats_credentials.txt")) if "=" in l)["password"]  # gitignored, chmod 600, one line: password=...
 lock = threading.Lock()
+# Level band agreed with the candidate during setup (see applyjob.md). Both optional.
+SKIP_RE = re.compile(os.environ["SKIP_TITLE_REGEX"], re.I) if os.environ.get("SKIP_TITLE_REGEX") else None
+STRETCH_RE = re.compile(os.environ["STRETCH_TITLE_REGEX"], re.I) if os.environ.get("STRETCH_TITLE_REGEX") else None
 
 def load(): return list(csv.DictReader(open(QUEUE)))
 def save(rows):
@@ -98,6 +101,12 @@ def run(r):
     return jid, st
 
 rows = load()
+if SKIP_RE:
+    skipped_now = [r for r in rows if r["status"] in {"queued", "needs_user", "broken"} and SKIP_RE.search(r["title"])]
+    for r in skipped_now:
+        r["status"] = "skipped"; r["notes"] = (r["notes"] + " | title outside the candidate's level band (SKIP_TITLE_REGEX)")[:600]
+    if skipped_now:
+        save(rows); print(f"{len(skipped_now)} rows marked skipped by SKIP_TITLE_REGEX", flush=True)
 want = {"queued"} | (set(args.retry_status.split(",")) if args.retry_status else set())
 todo = [r for r in rows if r["status"] in want and r["resume"]]
 if args.only_ats: todo = [r for r in todo if r["ats"] in args.only_ats.split(",")]
@@ -107,9 +116,9 @@ todo = [r for r in todo if not re.search(r"limit of 3 applications|captcha", r["
 if args.ids: todo = [r for r in todo if r["id"] in args.ids.split(",")]
 if args.exclude_ids: todo = [r for r in todo if r["id"] not in args.exclude_ids.split(",")]
 todo = [r for r in todo if os.path.exists(r["resume"])] or todo  # skip rows whose resume file is not there yet
-# order: strongest fit first, non-staff before staff/lead stretch titles, higher pay first (columns fit, pay_max optional)
+# order: strongest fit first, in-band titles before stretch titles, higher pay first (columns fit, pay_max optional)
 def prio(r):
-    staff = 1 if re.search(r"\b(staff|lead|principal)\b", r["title"], re.I) else 0
+    staff = 1 if (STRETCH_RE and STRETCH_RE.search(r["title"])) else 0
     try: pay = float(r.get("pay_max") or 0)
     except Exception: pay = 0
     return (-int(r.get("fit") or 0), staff, -pay)

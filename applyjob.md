@@ -22,7 +22,27 @@ scrape (xlsx of postings)  ->  apply_queue.csv  ->  fit_check.py  ->  tailor_run
 | `resumes/` | The only folder the browser tool may upload from. Gitignored. |
 | `logs/` | Per-job worker transcripts and `driver_run*.txt` run logs. Gitignored. |
 
-Environment variables: `APPLY_QUEUE`, `SCRAPE_DIR`, `RESUME_GENERAL_TEX`, `RESUME_HEALTH_TEX`, `CANDIDATE_NOT_HAVE`, `TAILORED_DIR`.
+Environment variables: `APPLY_QUEUE`, `SCRAPE_DIR`, `RESUME_GENERAL_TEX`, `RESUME_HEALTH_TEX`, `CANDIDATE_NOT_HAVE`, `TAILORED_DIR`, `SKIP_TITLE_REGEX`, `STRETCH_TITLE_REGEX` (see Setup).
+
+## Setup: calibrate to the candidate (do this first, every new candidate)
+
+Nothing about seniority, titles or skills is fixed in this skill. Before building a queue:
+
+1. **Read the resume.** Open the candidate's current resume (`.tex` or `.pdf`) and note: most recent title, total full-time years, whether they have led people or owned architecture, and the level words they already carry (Associate, Mid, Senior, Staff, Principal, Manager).
+2. **Propose a level band and ask.** From the resume, suggest the highest title family they should apply to and the lowest they would accept, then ask the candidate to confirm or change it. Example questions: "Your resume reads as Senior with 5 years. Should I skip Staff, Principal and Lead titles?" or "You have 2 years. Apply to Software Engineer II and below, skip Senior?" Never decide this alone; the candidate knows how they will be assessed.
+3. **Ask about floor and exclusions too.** Internships, New Grad, Manager tracks, QA or SDET, clearance roles, on-site-only locations. Record the answers.
+4. **Write the answers down** as `SKIP_TITLE_REGEX` (titles to mark `skipped`) and `STRETCH_TITLE_REGEX` (titles to apply to last) in the environment or a local `.env`, and put the same facts in `apply-prompt.local.md` so the worker answers "years of experience" and "current level" questions consistently.
+5. **Re-ask when the resume changes.** A new role or a promotion moves the band.
+
+Example regexes:
+
+| Candidate | `SKIP_TITLE_REGEX` | `STRETCH_TITLE_REGEX` |
+|---|---|---|
+| 2 years, mid-level target | `\b(senior|sr\.?|staff|principal|lead|manager)\b|\bIII\b` | `\bII\b` |
+| 5 years, senior ceiling | `\b(staff|principal|distinguished|technical leader|lead)\b|\(technical leadership\)|\b[LP]MTS\b` | `\bsenior\b.*\b(architect|ii)\b` |
+| 10 years, staff target | `\b(principal|distinguished|fellow|director|vp)\b` | `\bprincipal\b` |
+
+The driver reads both variables; with neither set it applies to every queued row in fit order.
 
 ## Driver flags
 
@@ -35,7 +55,7 @@ python3 -I driver.py [--retry-status needs_user,broken] [--only-ats google,apple
 - Create a file named `PAUSE` in the folder to stop after the current job. Delete it before relaunching.
 - The driver loads the prompt once at startup; after editing the prompt, pause and relaunch.
 - Rows whose notes contain `limit of 3 applications` or `captcha`, and rows with status `skipped`, are never retried automatically. Use `--ids` to force one.
-- Order: highest `fit` first, non-stretch titles before Staff/Lead/Principal, higher `pay_max` first.
+- Order: highest `fit` first, titles not matching `STRETCH_TITLE_REGEX` before those that do, higher `pay_max` first. Titles matching `SKIP_TITLE_REGEX` are marked `skipped` at startup and never run.
 - `DRIVER_DONE` on the last line of the run log carries the final status counter.
 
 ## Bot Chrome
@@ -62,7 +82,7 @@ These came from real failures and must stay in the prompt:
 
 ## Queue hygiene
 
-- **Level filter.** Set the candidate's ceiling and skip titles above it before applying (for a senior candidate: Lead, Staff, Senior Staff, Principal, Distinguished, Technical Leader, Meta "(Technical Leadership)", Salesforce LMTS/PMTS). Mark them `skipped` with a note so they are never retried.
+- **Level filter.** Apply the band agreed in Setup. Rows whose title matches `SKIP_TITLE_REGEX` are marked `skipped` with the note "title outside the candidate's level band (confirmed with candidate on <date>)" so they are never retried. Company-specific level words belong in the regex, not in this document (for example Meta's "(Technical Leadership)" suffix or Salesforce's LMTS/PMTS grades mean Staff and above).
 - **Honest skips.** Postings whose hard requirements the candidate lacks (language, degree, clearance) are `skipped`, not applied to.
 - **Google** allows 3 applications per 30 days per account. The driver filters those rows out; retry after the window with `--ids`.
 - **Workday** tenants lock accounts after a few failed autofill attempts; reset by hand through Forgot Password, then rerun with `--ids`.
